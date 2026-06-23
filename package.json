@@ -1,0 +1,53 @@
+{
+  "name": "@unpuzzle/vibemarketing-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Vibe Marketing — chat with Claude to create, schedule, and publish social posts on your vibemarketing.to workspace.",
+  "type": "module",
+  "bin": {
+    "vibemarketing-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "vibe-marketing",
+    "social-media",
+    "anthropic"
+  ],
+  "author": "Muscled <hello@muscled.co>",
+  "license": "MIT",
+  "homepage": "https://vibemarketing.to/mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muscled-clients/vibemarketing-mcp.git"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.4",
+    "env-paths": "^3.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "typescript": "^5.7.2"
+  }
+}
