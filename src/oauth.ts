@@ -202,6 +202,11 @@ function startCallbackServer(expectedState: string): Promise<CallbackServerHandl
     server.on('error', (e) => rejectOuter(e));
 
     // Bind to 127.0.0.1 on a free port (0). After listen, read the assigned port.
+    // We use `localhost` (not `127.0.0.1`) in the redirect_uri because some
+    // browsers/environments visibly convert 127.0.0.1 → localhost when handling
+    // OAuth redirects, which then mismatches the literal value the server
+    // stored against the auth_code. The server's loopback matcher accepts
+    // both — using `localhost` from the start sidesteps any rewriting.
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address();
       if (!addr || typeof addr === 'string') {
@@ -209,7 +214,7 @@ function startCallbackServer(expectedState: string): Promise<CallbackServerHandl
         rejectOuter(new Error('failed to read callback server port'));
         return;
       }
-      const redirectUri = `http://127.0.0.1:${addr.port}/callback`;
+      const redirectUri = `http://localhost:${addr.port}/callback`;
       resolveOuter({ server, redirectUri, codePromise });
     });
   });
