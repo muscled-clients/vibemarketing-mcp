@@ -34,6 +34,7 @@ import { apiFetch } from './api.js';
 import { clearTokens, loadTokens, authFilePath } from './auth.js';
 import { runAuthorizationFlow } from './oauth.js';
 import { WRITE_TOOLS } from './tools/write.js';
+import { READ_TOOLS } from './tools/read.js';
 
 /**
  * Stderr logger — stdout is reserved for MCP protocol frames.
@@ -146,6 +147,12 @@ async function main(): Promise<void> {
           description: t.description,
           inputSchema: t.inputSchema,
         })),
+        // ---- Read tools (Chunk 4) — list/get/calendar/notifications.
+        ...READ_TOOLS.map((t) => ({
+          name: t.name,
+          description: t.description,
+          inputSchema: t.inputSchema,
+        })),
       ],
     };
   });
@@ -243,6 +250,13 @@ async function main(): Promise<void> {
       const writeTool = WRITE_TOOLS.find((t) => t.name === name);
       if (writeTool) {
         const result = await writeTool.handler(request.params.arguments ?? {});
+        return textResult(result);
+      }
+
+      // ---- Read tools (Chunk 4) dispatch ----------------------------------
+      const readTool = READ_TOOLS.find((t) => t.name === name);
+      if (readTool) {
+        const result = await readTool.handler(request.params.arguments ?? {});
         return textResult(result);
       }
 

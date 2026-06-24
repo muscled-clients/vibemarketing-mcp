@@ -87,6 +87,22 @@ try {
   ok('approve_and_publish_now tool present', names.includes('approve_and_publish_now'));
   ok('approve_and_schedule tool present', names.includes('approve_and_schedule'));
   ok('reject_draft tool present', names.includes('reject_draft'));
+  ok('list_drafts tool present', names.includes('list_drafts'));
+  ok('get_draft tool present', names.includes('get_draft'));
+  ok('get_draft_audit tool present', names.includes('get_draft_audit'));
+  ok('get_calendar_day tool present', names.includes('get_calendar_day'));
+  ok('get_calendar_week tool present', names.includes('get_calendar_week'));
+  ok('list_notifications tool present', names.includes('list_notifications'));
+  // get_calendar_day input schema sanity — day must be YYYY-MM-DD
+  const cd = list.tools.find((t) => t.name === 'get_calendar_day');
+  ok('get_calendar_day requires day param',
+    Array.isArray(cd?.inputSchema?.required) && cd.inputSchema.required.includes('day'));
+  ok('get_calendar_day day field has YYYY-MM-DD pattern',
+    cd?.inputSchema?.properties?.day?.pattern === '^\\d{4}-\\d{2}-\\d{2}$');
+  // list_drafts status enum contains 'failed' (added when the scheduler shipped)
+  const ld = list.tools.find((t) => t.name === 'list_drafts');
+  ok('list_drafts status enum includes failed',
+    ld?.inputSchema?.properties?.status?.items?.enum?.includes('failed'));
   ok('every tool has description >30 chars',
     list.tools.every((t) => t.description && t.description.length > 30));
   // create_draft input schema sanity
