@@ -206,13 +206,19 @@ const APPROVE_AND_SCHEDULE: ToolDef = {
 
 // ---- reject_draft --------------------------------------------------------
 
+/**
+ * Pre-canned rejection categories. MUST match the server's
+ * `drafts_rejection_reason_check` CHECK constraint AND the RejectionReason
+ * union in vibe-marketing/src/types/v2.ts (the values are locked there).
+ * If you add a value here without changing the schema + types, the server
+ * will 500 on insert.
+ */
 const REJECTION_REASONS = [
-  'caption_off_brand',
+  'thumbnail_weak',
+  'caption_rewrite',
   'wrong_platform',
-  'wrong_content_type',
-  'media_quality',
-  'timing',
-  'other',
+  'off_brand',
+  'duplicate',
 ] as const;
 
 const RejectDraftArgsSchema = z.object({
@@ -224,7 +230,7 @@ const RejectDraftArgsSchema = z.object({
 const REJECT_DRAFT: ToolDef = {
   name: 'reject_draft',
   description:
-    "Reject a pending draft so the submitter knows it won't publish. Owner-only. Use when the user says 'reject this', 'this one's no good', or describes a problem with a draft. Optional reason (one of: caption_off_brand, wrong_platform, wrong_content_type, media_quality, timing, other) and optional free-text comment that explains the rejection — both surface in the employee's view of the draft. The draft must currently be in 'pending' status. Rejection is undoable via the existing undo journal in the web UI for ~10 seconds after the action.",
+    "Reject a pending draft so the submitter knows it won't publish. Owner-only. Use when the user says 'reject this', 'this one's no good', or describes a problem with a draft. Optional reason (one of: thumbnail_weak, caption_rewrite, wrong_platform, off_brand, duplicate) and optional free-text comment that explains the rejection — both surface in the employee's view of the draft. Leave reason null and explain via comment if none of the five categories fit. The draft must currently be in 'pending' status. Rejection is undoable via the existing undo journal in the web UI for ~10 seconds after the action.",
   inputSchema: {
     type: 'object',
     additionalProperties: false,
@@ -234,7 +240,8 @@ const REJECT_DRAFT: ToolDef = {
       reason: {
         type: ['string', 'null'],
         enum: [...REJECTION_REASONS, null],
-        description: "Optional rejection category. 'other' means 'see comment'.",
+        description:
+          'Optional rejection category. If none fit, set null and explain via comment.',
       },
       comment: {
         type: 'string',
