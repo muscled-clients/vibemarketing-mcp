@@ -33,6 +33,7 @@ import { PACKAGE_NAME, PACKAGE_VERSION, getBaseUrl } from './config.js';
 import { apiFetch } from './api.js';
 import { clearTokens, loadTokens, authFilePath } from './auth.js';
 import { runAuthorizationFlow } from './oauth.js';
+import { WRITE_TOOLS } from './tools/write.js';
 
 /**
  * Stderr logger — stdout is reserved for MCP protocol frames.
@@ -139,6 +140,12 @@ async function main(): Promise<void> {
             additionalProperties: false,
           },
         },
+        // ---- Write tools (Chunk 3) — create/approve/schedule/reject drafts.
+        ...WRITE_TOOLS.map((t) => ({
+          name: t.name,
+          description: t.description,
+          inputSchema: t.inputSchema,
+        })),
       ],
     };
   });
@@ -230,6 +237,13 @@ async function main(): Promise<void> {
           lastUsedAt: me.lastUsedAt,
           scopes: me.scopes,
         });
+      }
+
+      // ---- Write tools (Chunk 3) dispatch ---------------------------------
+      const writeTool = WRITE_TOOLS.find((t) => t.name === name);
+      if (writeTool) {
+        const result = await writeTool.handler(request.params.arguments ?? {});
+        return textResult(result);
       }
 
       // Unknown tool — surface a clear error rather than throwing.

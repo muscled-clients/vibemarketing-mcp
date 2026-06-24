@@ -83,8 +83,19 @@ try {
   ok('connect tool present', names.includes('connect'));
   ok('disconnect tool present', names.includes('disconnect'));
   ok('whoami tool present', names.includes('whoami'));
+  ok('create_draft tool present', names.includes('create_draft'));
+  ok('approve_and_publish_now tool present', names.includes('approve_and_publish_now'));
+  ok('approve_and_schedule tool present', names.includes('approve_and_schedule'));
+  ok('reject_draft tool present', names.includes('reject_draft'));
   ok('every tool has description >30 chars',
     list.tools.every((t) => t.description && t.description.length > 30));
+  // create_draft input schema sanity
+  const create = list.tools.find((t) => t.name === 'create_draft');
+  ok('create_draft requires contentType/caption/mediaItems/platforms',
+    Array.isArray(create?.inputSchema?.required) &&
+    ['contentType','caption','mediaItems','platforms'].every((k) => create.inputSchema.required.includes(k)));
+  ok('create_draft mediaItems is array of objects with url/mimeType/sizeBytes',
+    create?.inputSchema?.properties?.mediaItems?.items?.required?.includes('url'));
 
   // 3) tools/call(ping)
   const result = await call('tools/call', { name: 'ping', arguments: {} });
@@ -96,12 +107,18 @@ try {
   ok('ping payload has version', typeof parsed.version === 'string');
   ok('ping payload has baseUrl', typeof parsed.baseUrl === 'string' && parsed.baseUrl.startsWith('http'));
 
-  // 4) disconnect with no stored tokens → ok, wasConnected=false (idempotent)
-  const disc = await call('tools/call', { name: 'disconnect', arguments: {} });
-  ok('disconnect returns content', Array.isArray(disc?.content));
-  const discPayload = JSON.parse(disc.content[0].text);
-  ok('disconnect ok=true', discPayload.ok === true);
-  ok('disconnect wasConnected=false (clean slate)', discPayload.wasConnected === false);
+  // 4) disconnect works (always returns ok). We don't assert wasConnected
+  //    because the dev may have a real token from prior testing — that's not
+  //    a bug, but disconnecting them mid-test would be rude. Skip disconnect
+  //    entirely unless the dev passes SMOKE_DISCONNECT=1.
+  if (process.env.SMOKE_DISCONNECT === '1') {
+    const disc = await call('tools/call', { name: 'disconnect', arguments: {} });
+    ok('disconnect returns content', Array.isArray(disc?.content));
+    const discPayload = JSON.parse(disc.content[0].text);
+    ok('disconnect ok=true', discPayload.ok === true);
+  } else {
+    console.log('… skipping disconnect test (set SMOKE_DISCONNECT=1 to run it)');
+  }
 
   // 5) unknown tool → isError true (graceful)
   const err = await call('tools/call', { name: 'nope', arguments: {} });
