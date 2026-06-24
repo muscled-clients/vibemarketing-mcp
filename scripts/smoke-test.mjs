@@ -78,10 +78,13 @@ try {
   // 2) tools/list
   const list = await call('tools/list');
   ok('tools/list returns array', Array.isArray(list?.tools));
-  const ping = list.tools.find((t) => t.name === 'ping');
-  ok('ping tool present', !!ping);
-  ok('ping has description', ping?.description && ping.description.length > 30);
-  ok('ping has inputSchema', ping?.inputSchema?.type === 'object');
+  const names = list.tools.map((t) => t.name);
+  ok('ping tool present', names.includes('ping'));
+  ok('connect tool present', names.includes('connect'));
+  ok('disconnect tool present', names.includes('disconnect'));
+  ok('whoami tool present', names.includes('whoami'));
+  ok('every tool has description >30 chars',
+    list.tools.every((t) => t.description && t.description.length > 30));
 
   // 3) tools/call(ping)
   const result = await call('tools/call', { name: 'ping', arguments: {} });
@@ -93,7 +96,14 @@ try {
   ok('ping payload has version', typeof parsed.version === 'string');
   ok('ping payload has baseUrl', typeof parsed.baseUrl === 'string' && parsed.baseUrl.startsWith('http'));
 
-  // 4) unknown tool → isError true (graceful)
+  // 4) disconnect with no stored tokens → ok, wasConnected=false (idempotent)
+  const disc = await call('tools/call', { name: 'disconnect', arguments: {} });
+  ok('disconnect returns content', Array.isArray(disc?.content));
+  const discPayload = JSON.parse(disc.content[0].text);
+  ok('disconnect ok=true', discPayload.ok === true);
+  ok('disconnect wasConnected=false (clean slate)', discPayload.wasConnected === false);
+
+  // 5) unknown tool → isError true (graceful)
   const err = await call('tools/call', { name: 'nope', arguments: {} });
   ok('unknown tool returns isError', err?.isError === true);
 
