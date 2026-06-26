@@ -18,6 +18,7 @@
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
+    "prepare": "tsc || true",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
