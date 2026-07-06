@@ -1,3 +1,5 @@
+[![MseeP.ai Security Assessment Badge](https://mseep.net/pr/muscled-clients-vibemarketing-mcp-badge.png)](https://mseep.ai/app/muscled-clients-vibemarketing-mcp)
+
 # @unpuzzle/vibemarketing-mcp
 
 The Model Context Protocol server for [Vibe Marketing](https://vibemarketing.to).
